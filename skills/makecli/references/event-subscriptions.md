@@ -34,6 +34,8 @@ makecli event notification list --subscription-id "$SUBSCRIPTION_ID" --app purch
 makecli event notification get "$NOTIFICATION_ID" --app purchasing --output json
 ```
 
+If the same configuration is already available as one JSON object, use `makecli event subscription create --app purchasing --data-json "$SUBSCRIPTION_JSON"` instead of the file command. Choose exactly one source. If the installed help does not list `--data-json`, use `--json`. Both sources contain configuration only, never credentials.
+
 Creation requires event-group management and Secret write permission. In an interactive terminal the operator enters the Verification Token at the prompt; add `--encrypt` to prompt for an Encrypt Key too.
 
 Without a terminal, add `--from-stdin` to the create command and pipe one JSON object directly from a user-authorized secret source. Its required field is `verificationToken`; include `encryptKey` only for encrypted delivery. Do not combine this mode with `--encrypt`. Never put credential values in chat, arguments, configuration files or logs. If no authorized source is available, stop and ask the operator to complete the interactive step; do not invent a credential.
@@ -42,6 +44,13 @@ Use the returned `subscriptionId` for the readback. Address verification proves 
 
 ## Modify or retry
 
-- Before modifying or deleting, fetch the subscription and use its current `configVersion` as `--expected-version`. Changing `eventSubscriptions` replaces the list: preserve unrelated selections and confirm removals. Do not delete and recreate to make an edit.
+Fetch the subscription first and use its current `configVersion` as `--expected-version`. For an update, send only the fields to change, using either `--json changes.json` or `--data-json`, not both. When rotating credentials only, omit both config flags and use the credential options.
+
+```sh
+makecli event subscription update "$SUBSCRIPTION_ID" --app purchasing \
+  --expected-version "$CONFIG_VERSION" --data-json '{"name":"采购订单新增同步"}'
+```
+
+- Changing `eventSubscriptions` replaces the list: preserve unrelated selections and use `--confirm-removed` for each removed object. Do not delete and recreate to make an edit. Deletion also requires the observed configuration version.
 - If create/update times out with an unknown result, keep the original environment, configuration and `--client-request-id`; for updates keep the original expected version. Do not issue a fresh create blindly.
 - To investigate a failure, read the notification first. Retry only when requested and allowed: for `BLOCKED` use the observed `attemptCount` with `--expected-attempt-count`; for `PROCESS_BLOCKED` use `processAttemptCount` with `--expected-process-attempt-count`. Supply a reason. A retry receipt means scheduled, not delivered; read the same notification again to confirm.
