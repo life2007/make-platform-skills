@@ -7,8 +7,7 @@ Check `makecli automation --help` or `makecli event --help` first. If the instal
 ## Example: purchase order notification
 
 1. Inspect the application's schema. Confirm the order object and the amount field, what counts as a qualifying order, and the recipient or HTTP destination. Do not invent field names or request secrets in chat.
-2. Prepare a complete Make.Automation JSON or YAML file. For example, after confirming these fields, a record-created trigger may use the condition `amount > 100000`; an HTTP action can use `{{_trigger.record.orderNo}}` in its body. Sensitive authentication headers take complete Secret references, not plaintext. Store no credentials in the definition.
-   For a complete example of the file format, see the [purchase order automation definition](https://github.com/qfeius/makecli/blob/main/docs/automation.md). Use only trigger and action types supported by the user's installed platform.
+2. Before writing or editing the definition, consult the [Automation DSL reference](../../makedsl/references/AutomationDSL.md) for the chosen trigger's fields, condition scope, action inputs and outputs. Select only nodes supported by the target environment. The [purchase order example](https://github.com/qfeius/makecli/blob/main/docs/automation.md) illustrates one combination, not the whole DSL.
 3. Validate and create the disabled rule:
 
 ~~~sh
