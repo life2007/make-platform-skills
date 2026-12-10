@@ -8,7 +8,7 @@ Check `makecli automation --help` or `makecli event --help` first. If the instal
 
 1. Inspect the application's schema. Confirm the order object and the amount field, what counts as a qualifying order, and the recipient or HTTP destination. Do not invent field names or request secrets in chat.
 2. Before writing or editing the definition, consult the [Automation DSL reference](../../makedsl/references/AutomationDSL.md) for trigger fields, condition scope, action inputs and outputs. It includes complete purchase order and scheduled reminder examples. If only the makecli Skill is installed, install `makedsl` from the same channel and in the same scope first. Use only nodes supported by the target environment.
-3. Validate and create the disabled rule:
+3. For `validate`, `create` and `update`, choose exactly one input: `-f` for a JSON/YAML file, or `--data-json "$RULE_JSON"` if a script already holds the full rule as one JSON object. Inline input is not a patch or a list. Pass it as one argument, keep credentials out of it, and use `-f` if the installed subcommand help does not list `--data-json`. Validate and create the disabled rule:
 
 ~~~sh
 makecli automation validate -f purchase-alert.yaml --action create --app purchasing
