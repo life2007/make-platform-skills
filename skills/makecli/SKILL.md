@@ -14,7 +14,12 @@ It manages Apps, Entities, Relations, Records, code deployment, and build/deploy
 
 ## Automations and subscriptions
 
-For requests to configure an automation, subscribe to record changes, or investigate a delivery, first check the installed command's help, then follow [Automations and event subscriptions](references/automation.md). Do not substitute a new HTTP automation for an existing subscription.
+| User wants | Use | Verify with |
+| --- | --- | --- |
+| “把每条新订单通知 ERP”：deliver Make's standard record events to an HTTPS receiver; the receiver decides what to do | [Event subscription](references/event-subscriptions.md) | `event notification list/get` |
+| “大额订单才提醒采购”：Make evaluates a condition, runs on a schedule, sends a message or builds a custom HTTP request | [Automation](references/automation.md) | `automation run list/get` |
+
+An HTTP destination alone does not distinguish the two. If “notify our system” is ambiguous, ask whether it expects standard events or Make should apply a business rule and send a tailored message. For an existing failure, inspect the original notification or run; do not create a second delivery path.
 
 ## Installation
 
