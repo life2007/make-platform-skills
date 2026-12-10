@@ -2,7 +2,7 @@
 
 “Send the standard order-created event to our ERP” is a subscription. “When an order qualifies, send the purchasing system a request in its own format” is an automation. When either would fit, ask who should apply the business rule and which payload the receiver expects. Do not configure both.
 
-Check `makecli automation --help` or `makecli event --help` first. If the installed release lacks the requested command, explain the limitation; do not call internal APIs. Use the selected profile and the application role explicitly requested by the user. Never infer a live destination from an example. The examples below assume `APP_ROLE` is set to the chosen role.
+Check `makecli automation --help` or `makecli event --help` first. If the installed release lacks the requested command, explain the limitation; do not call internal APIs. Use the selected profile. Default to the beta app environment; pass `--appRole beta` explicitly if the installed help does not show beta as the default. Use `--appRole prod` on every command only when the user specifies production. Preserve the selected environment across reads, writes and retries, and name it when reporting results, including an empty list. Never fall back to production if beta is unavailable. Beta can send real messages and callbacks.
 
 ## Example: purchase order notification
 
@@ -12,9 +12,9 @@ Check `makecli automation --help` or `makecli event --help` first. If the instal
 3. Validate and create the disabled rule:
 
 ~~~sh
-makecli automation validate -f purchase-alert.yaml --action create --app purchasing --appRole "$APP_ROLE"
-makecli automation create -f purchase-alert.yaml --app purchasing --appRole "$APP_ROLE"
-makecli automation get purchase_alert --app purchasing --appRole "$APP_ROLE"
+makecli automation validate -f purchase-alert.yaml --action create --app purchasing
+makecli automation create -f purchase-alert.yaml --app purchasing
+makecli automation get purchase_alert --app purchasing
 ~~~
 
 4. To change only one setting, start with the **full definition** returned by get, edit that setting, validate with `--action update`, then run `automation update purchase_alert -f purchase-alert.yaml` with the same app flags. Update replaces the definition, not just the supplied fields. Preserve status, steps and timezone. For an enabled automation, review changed paths and obtain consent before adding `--confirm`. Do not retry an uncertain write without first reading the original key.

@@ -48,7 +48,7 @@ Keep backend context separate from the app's role and deployment environment:
 | Word | Meaning | Values | Where |
 |------|---------|--------|-------|
 | **context** | which Make backend the CLI talks to | `dev` / `test` / `production` | global `--context`, profile `context`, `makecli context use` (`[settings] context`) |
-| **appRole** | which half of an app pair a command targets | `beta` / `prod` (`all` for deletion) | `logs deploy --appRole` defaults to `beta`; `app delete --appRole` is required |
+| **appRole** | which half of an app pair a command targets | `beta` / `prod` (`all` for deletion) | `automation`, `event`, and `logs deploy` default to the beta app environment; pass `--appRole prod` to target production; `app delete --appRole` is required |
 | **environment** | an app's deployment target | `beta` / `production` | `app deploy` is beta-only; `app promote` is beta → production |
 
 Every app is a **prod/beta pair** on the server, both living in the same backend context. `app deploy` only ever pushes to beta (no `--env`). Production is reached **only** by `app promote` (beta → production) — there is no direct production push. Preserve the current profile and backend context through deploy, promote, and verification; check local command help before relying on flags from an older CLI.
