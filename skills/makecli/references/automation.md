@@ -7,7 +7,7 @@ Check `makecli automation --help` or `makecli event --help` first. If the instal
 ## Example: purchase order notification
 
 1. Inspect the application's schema. Confirm the order object and the amount field, what counts as a qualifying order, and the recipient or HTTP destination. Do not invent field names or request secrets in chat.
-2. Before writing or editing the definition, consult the [Automation DSL reference](../../makedsl/references/AutomationDSL.md) for the chosen trigger's fields, condition scope, action inputs and outputs. Select only nodes supported by the target environment. The [purchase order example](https://github.com/qfeius/makecli/blob/main/docs/automation.md) illustrates one combination, not the whole DSL.
+2. Before writing or editing the definition, consult the [Automation DSL reference](../../makedsl/references/AutomationDSL.md) for trigger fields, condition scope, action inputs and outputs. It includes complete purchase order and scheduled reminder examples. If only the makecli Skill is installed, install `makedsl` from the same channel and in the same scope first. Use only nodes supported by the target environment.
 3. Validate and create the disabled rule:
 
 ~~~sh
