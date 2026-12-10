@@ -34,7 +34,11 @@ makecli event notification list --subscription-id "$SUBSCRIPTION_ID" --app purch
 makecli event notification get "$NOTIFICATION_ID" --app purchasing --output json
 ```
 
-Creation requires event-group management and Secret write permission. Have the operator enter the Verification Token through the CLI prompt, not chat, config files or command arguments. Use `--encrypt` if encryption is required. Use the returned `subscriptionId` for the readback. Address verification proves reachability, not delivery: after an authorized matching change, take the `notificationId` from the list and check its status and attempts. Report the environment and distinguish delivery from downstream business success.
+Creation requires event-group management and Secret write permission. In an interactive terminal the operator enters the Verification Token at the prompt; add `--encrypt` to prompt for an Encrypt Key too.
+
+Without a terminal, add `--from-stdin` to the create command and pipe one JSON object directly from a user-authorized secret source. Its required field is `verificationToken`; include `encryptKey` only for encrypted delivery. Do not combine this mode with `--encrypt`. Never put credential values in chat, arguments, configuration files or logs. If no authorized source is available, stop and ask the operator to complete the interactive step; do not invent a credential.
+
+Use the returned `subscriptionId` for the readback. Address verification proves reachability, not delivery: after an authorized matching change, take the `notificationId` from the list and check its status and attempts. Report the environment and distinguish delivery from downstream business success.
 
 ## Modify or retry
 
