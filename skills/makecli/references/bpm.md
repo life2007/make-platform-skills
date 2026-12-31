@@ -16,6 +16,16 @@ makecli schema --context test --app project_beta_
 makecli bpm get close_project "${target[@]}"
 ```
 
+`bpm list --unbound` 一次列出全部可用表单，不能与 `--keyword`、`--page` 或 `--size` 共用。在返回结果中筛选目标表单。
+
+`makecli schema` 默认返回 JSON，不支持 `--output`。先用表单名定位，再按标识筛选目标字段，避免把整个应用的表结构放入对话。
+
+## 区分抄送配置和飞书通知
+
+- 先看流程版本和启用状态。保存草稿不触发通知，生效版本在相应节点通过时才会处理抄送。查看当前版本和草稿时分别说明。
+- 查看 `bpm list` 或 `bpm get` 返回的 `feishuEnabled` 和 `feishuConnectStatus`。`feishuEnabled=false` 或 `NOT_CONNECTED` 表示当前未接入飞书三方审批。`true` 且 `CONNECTED` 仅表示接入成功，不能据此断言任何人已收到消息或通知必定送达。
+- 两个字段缺失、矛盾或接入异常时，说明已知状态和待核实项。不要根据抄送人推断渠道，不将接入信息写进流程定义。
+
 ## 选一种起点
 
 **修改**　使用新文件名。没有草稿时从当前配置起草。保留导出的 `action`、目标、`bpmKey`、`revision`、`base` 和长 ID 精度。只按节点 key 修改 `definition` 中用户指定的部分，保留条件顺序、连线、字段及操作权限、兜底和已有抄送。

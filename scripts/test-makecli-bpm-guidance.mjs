@@ -71,3 +71,13 @@ test('分级审批先匹配大额，区分严格大于和达到阈值，禁止�
   assert.match(text, /FixedUser.*userIds/);
   assert.match(text, /InitiatorManager.*level/);
 });
+
+test('只读接入状态与真实通知分开，聚合表单查询使用已支持的命令', () => {
+  const text = read(guide);
+  assert.match(text, /feishuEnabled.*feishuConnectStatus/);
+  assert.match(text, /NOT_CONNECTED.*未接入/);
+  assert.match(text, /CONNECTED.*送达/);
+  assert.match(text, /草稿.*不触发通知/);
+  assert.match(text, /--unbound.*不能.*--keyword.*--page.*--size/);
+  assert.match(text, /schema.*不支持.*--output/);
+});
