@@ -81,3 +81,14 @@ test('只读接入状态与真实通知分开，聚合表单查询使用已支�
   assert.match(text, /--unbound.*不能.*--keyword.*--page.*--size/);
   assert.match(text, /schema.*不支持.*--output/);
 });
+
+test('查询为空、只读、校验失败及写入不确定时保留恢复路径', () => {
+  const text = read(guide);
+  assert.match(text, /空列表.*--keyword.*bpm get/);
+  assert.match(text, /workflow\.bpm\.read.*workflow\.bpm\.write/);
+  assert.match(text, /待核对.*--from draft.*已发布/);
+  assert.match(text, /非零.*stderr.*stdout/);
+  assert.match(text, /diagnostics.*path.*message/);
+  assert.match(text, /recovered.*verified.*不再/);
+  assert.match(text, /结果未知.*--from draft.*禁止/);
+});
