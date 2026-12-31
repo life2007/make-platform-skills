@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const read = path => readFileSync(new URL('../skills/makecli/' + path, import.meta.url), 'utf8');
+const guide = 'references/bpm.md';
+
+test('审批配置从 makecli 路由，单据办理保留原入口', () => {
+  const skill = read('SKILL.md');
+  assert.match(skill.split('\n').find(line => line.startsWith('description:')), /审批流程/);
+  assert.ok(skill.includes(guide));
+  assert.match(read(guide), /make-app-approval/);
+});
+
+test('预览和发布分开，发布需要复核版本和用户确认', () => {
+  const text = read(guide);
+  for (const op of ['list', 'get', 'validate', 'save', 'publish', 'enable', 'disable']) {
+    assert.ok(text.includes('makecli bpm ' + op), op);
+  }
+  assert.match(text, /validate .*--diff\b/);
+  assert.match(text, /get .*--from draft --diff-current/);
+  assert.match(text, /用户明确确认/);
+  assert.match(text, /publish .*--revision .*--confirm/);
+  assert.match(text, /冲突.*重新/);
+  assert.match(text, /超时.*回读/);
+  assert.match(text, /跨平台.*映射/);
+});
+
+test('新建样例用表单取人，顺序审批通过后抄送经理', () => {
+  const file = JSON.parse(read(guide).match(/```json\n([\s\S]+?)\n```/)[1]);
+  assert.equal(file.action, 'create');
+  assert.equal(file.bpmKey, undefined);
+  assert.equal(file.definition.key, undefined);
+  assert.equal(file.definition.type, 'Make.BPM');
+  assert.equal(file.definition.appKey, file.appKey);
+  const { flowNodes, sequenceFlows } = file.definition.properties;
+  assert.deepEqual(sequenceFlows, flowNodes.slice(1).map((node, i) => ({ from: flowNodes[i].key, to: node.key })));
+  const step = flowNodes[1];
+  assert.equal(step.approvalMode, 'sequential');
+  assert.equal(step.assignees[0].field, 'task_owner');
+  assert.equal(step.ccSources[0].field, 'project_manager');
+  assert.equal(step.fallback.type, 'Make.BPM.Fallback.Error');
+});

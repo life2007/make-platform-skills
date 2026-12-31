@@ -1,0 +1,75 @@
+# 配置审批流程
+
+先看 `makecli bpm --help`。下文只适用于已有这组命令、且服务端支持完整创建和版本校验的环境。完整新建只在定义内传表单标识。旧服务提示缺少顶层 entityKey 时停止，先核对服务版本，不补传字段重试。单据发起、办理及详情用 `make-app-approval`。
+
+## 先定位，按需追问
+
+- 核对登录身份、平台环境、应用、Beta 或正式版、表单和流程标识。**查看流程**可读当前配置。**管理流程**可读写草稿、远端校验、发布和启停。权限不足就停止，不换身份重试。
+- 以 Test 的项目管理 Beta 为例。先看返回的实际 `appKey`，用它查询字段。一个表单最多绑定一个流程。名称相似时按表单标识核对，找不到可见候选就停止。已绑定时，先问用户是否编辑已有流程。
+- “让负责人审批”同时匹配项目经理和任务负责人时，只问选哪一个。人员重名时确认组织和成员标识。单选、多选人员和直接查找引用人员的 Lookup 可用。普通关联本身不提供目标字段。嵌套 Lookup 不支持。即使目标单选，多条明细也可能取到多人。运行时按关联记录 ID 升序取人并按人员 ID 去重，草稿保留字段引用。
+
+```bash
+target=(--context test --app project --appRole beta)
+makecli bpm list "${target[@]}" --keyword 项目结项
+makecli bpm list "${target[@]}" --unbound
+makecli schema --context test --app project_beta_
+makecli bpm get close_project "${target[@]}"
+```
+
+## 选一种起点
+
+**修改**　使用新文件名。没有草稿时从当前配置起草。保留导出的 `action`、目标、`bpmKey`、`revision`、`base` 和长 ID 精度。只按节点 key 修改 `definition` 中用户指定的部分，保留条件顺序、连线、字段及操作权限、兜底和已有抄送。
+
+```bash
+makecli bpm get close_project "${target[@]}" --from draft --out approval.json
+```
+
+**新建**　按实际查询结果替换两个 appKey、表单和字段标识，存为 `approval.json`。流程 key 由服务端生成。下例按任务负责人顺序审批，无人时提示配置异常，节点通过后抄送项目经理。
+
+```json
+{
+  "action": "create",
+  "context": "test",
+  "appRole": "beta",
+  "appKey": "project_beta_",
+  "name": "项目结项",
+  "definition": {
+    "type": "Make.BPM",
+    "appKey": "project_beta_",
+    "entityKey": "project",
+    "meta": {"version": "1.0.0"},
+    "properties": {
+      "flowNodes": [
+        {"key": "start_submit", "type": "Make.BPM.Start", "name": "提交"},
+        {
+          "key": "approval_check", "type": "Make.BPM.Approval", "name": "任务验收",
+          "approvalMode": "sequential", "actions": ["approve", "reject"],
+          "assignees": [{"type": "Make.BPM.Assignee.FormField", "field": "task_owner", "relation": "SELF"}],
+          "fallback": {"type": "Make.BPM.Fallback.Error"},
+          "ccSources": [{"type": "Make.BPM.Assignee.FormField", "field": "project_manager", "relation": "SELF"}]
+        },
+        {"key": "end_done", "type": "Make.BPM.End", "name": "结束"}
+      ],
+      "sequenceFlows": [
+        {"from": "start_submit", "to": "approval_check"},
+        {"from": "approval_check", "to": "end_done"}
+      ]
+    }
+  }
+}
+```
+
+## 预览本次修改，保存后复核完整草稿
+
+1. 先运行 `makecli bpm validate "${target[@]}" -f approval.json --diff`。检查退出码、`valid` 和诊断，说明节点、字段与修正建议。只要预览时到此结束。审批方式只用 `any`（或签）、`all`（会签）、`sequential`（顺序）。仅生成 Console 可展示、编辑、回存的结构。遇到部分分支直接结束、其他分支跨范围汇合等无法等价表示的结构，说明差异并停止写入。
+2. 用户要求保存时运行 `makecli bpm save "${target[@]}" -f approval.json`。仅存共享草稿。核对 `verified`、实际应用、流程标识、版本和 Console 入口。新建用回读的 `bpmKey` 替换下文的 `close_project`。再次编辑需重新导出。
+3. 发布前执行 `makecli bpm get close_project "${target[@]}" --from draft --diff-current`，对比当前已发布版。列出**全部**待生效变化。例如本次改会签、加抄送，而同事之前隐藏了成本字段，三处都要展示。写明目标环境、应用、流程版本、发布即启用以及在途单沿用原版本。
+4. **等待用户明确确认**本次完整发布内容。要求配置、保存、只确认部分变化都不能发布。确认后用本次复核结果的原始 `revision` 设置 `REVISION`，执行 `makecli bpm publish close_project "${target[@]}" --revision "$REVISION" --confirm`。核实已启用版本，无需再启用。
+
+**单独启停**　仅按用户指定操作执行 `makecli bpm disable close_project "${target[@]}"` 或 `makecli bpm enable close_project "${target[@]}"`。已发布 V4、草稿 V5 时，只切换 V4，保留 V5 和在途单。只有草稿则提示先发布，不能代发。
+
+## 冲突、恢复与迁移
+
+- 新建冲突不转更新。版本冲突保留本地文件，重新导出最新草稿，比对后仅重做用户指定的改动，重新复核和确认。禁止直接替换旧文件的版本依据。
+- 超时先回读。新建未拿到 key 时分页查同一应用、精确匹配表单标识、核对完整内容。区分“已保存，待核对”和“保存结果未知”。未核实前禁止重发、覆盖或发布。只汇报必要的目标、版本、结果和原因，不在日志粘贴人员清单和完整配置。
+- 跨平台或跨环境时先映射目标表单、字段、人员、条件和权限，按目标环境新建或导出编辑文件。应用发布不复制流程，原在途单留在原平台。满 5,000 元才加签的流程，用 4,999.99 和 5,000 两笔验证路径及整单通过后的抄送时机。无法等价配置时交给用户决定。

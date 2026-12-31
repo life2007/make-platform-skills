@@ -1,8 +1,8 @@
 ---
 name: makecli
-description: "Use when the user asks to manage Make platform resources with makecli — automation rules and runs (自动化、定时任务、失败恢复), event subscriptions and Webhooks (事件与回调、投递记录), clone/sync Make App code, rejected pushes, deploy/promote apps, build/deploy progress/logs, Agents, Agent Skills, Feishu group chat channels, Agent Vault credentials (127.0.0.1 secure input), entities, relations, records, server-side statistics (统计、汇总、分组统计), inspect resources, contexts, login, or makecli CLI commands. Also triggered by \"拉取已有应用\", \"同步队友代码\", \"部署\", \"发布到 production\", \"promote\", \"配置 Agent\", \"飞书群聊\", \"保险箱\", \"部署进度\", \"构建状态\", \"构建日志\", \"部署日志\", \"apply\", \"查看应用\", \"创建记录\", \"登录 Make\", \"切换环境\", or \"/makecli\". Does not own DSL schema (makedsl), UI (makeui), auth (make-app-auth), Service API (make-app-service), runtime (make-app-runtime), OCR (make-integration), or canvas-table."
+description: "Use when the user asks to manage Make platform resources with makecli — approval configuration (审批流程配置、草稿、发布与启停), automation rules and runs (自动化、定时任务、失败恢复), event subscriptions and Webhooks (事件与回调、投递记录), clone/sync Make App code, rejected pushes, deploy/promote apps, build/deploy progress/logs, Agents, Agent Skills, Feishu group chat channels, Agent Vault credentials (127.0.0.1 secure input), entities, relations, records, server-side statistics (统计、汇总、分组统计), inspect resources, contexts, login, or makecli CLI commands. Also triggered by \"拉取已有应用\", \"同步队友代码\", \"部署\", \"发布到 production\", \"promote\", \"配置 Agent\", \"飞书群聊\", \"保险箱\", \"部署进度\", \"构建状态\", \"构建日志\", \"部署日志\", \"apply\", \"查看应用\", \"创建记录\", \"登录 Make\", \"切换环境\", or \"/makecli\". Does not own DSL schema (makedsl), UI (makeui), auth (make-app-auth), Service API (make-app-service), runtime (make-app-runtime), OCR (make-integration), or canvas-table."
 metadata:
-  version: 0.7.17
+  version: 0.7.18
 ---
 
 # makecli — Make Platform CLI
@@ -90,6 +90,8 @@ User request arrives
     |
     +- Counts / sums / averages / grouped statistics? --> record aggregate
     |
+    +- Configure or publish an approval workflow? --> Read the BPM guide below.
+    |
     +- Automation rules / scheduled tasks / failed runs? --> Read the automation guide below.
     |
     +- Event subscriptions / Webhooks / delivery logs?
@@ -101,6 +103,8 @@ User request arrives
     |
     +- Query / inspect? --> list/get/schema commands
 ```
+
+[审批流程配置](references/bpm.md)｜新建、修改、校验、发布和启停。发布前展示草稿全部变化，等待用户明确确认。单据办理用 make-app-approval。
 
 [自动化操作规范](references/automation.md)｜配置、启用和恢复分别授权。
 

@@ -2,6 +2,10 @@
 
 按记录日期倒序排列。条目包含开发、验证和发布过程，记录日期不代表发布日期。当前使用方法见 [README](README.md) 和各 Skill 的 `SKILL.md`。
 
+## 2026-12-31
+
+- makecli Skill 0.7.18 补充审批流程配置指南和项目结项示例，区分本次编辑预览、完整发布复核与独立启停。
+
 ## 2026-12-28
 
 - `make-ai-assistant` 0.5.0 与 `make-app-service` 0.2.37 完成与 Agent 协议细节解耦：移除随 Skill 分发的原始 OpenAPI 快照（`scripts/fixtures/agent-v1/`）及重复维护的 `references/service-operations.json`，Service 代理统一收归官方 `@qfei-design/make-ai-assistant/server`（`createMakeAgentProxyMiddleware`），同时修复审计脚本对 `esbuild --bundle`（`devDependencies`）构建模式的误报。

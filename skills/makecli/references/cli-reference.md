@@ -20,6 +20,10 @@ Context presets: `production` → `qfei.cn` hosts, `dev`/`test` → `qtech.cn` h
 
 ---
 
+## bpm
+
+For approval workflow configuration, run `makecli bpm --help` and follow [审批流程配置](bpm.md). Saving changes only the draft. Publishing enables it immediately after user confirmation.
+
 ## login
 
 ```
