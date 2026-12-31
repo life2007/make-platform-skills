@@ -71,11 +71,28 @@ makecli bpm get close_project "${target[@]}" --from draft --out approval.json
 }
 ```
 
+## 把业务角色映射到节点
+
+- 发起人直属上级用 `Make.BPM.Assignee.InitiatorManager`，`level` 为 1。发起人部门负责人用 `Make.BPM.Assignee.InitiatorDepartmentManager`。按表单联系人取人时用 `FormField`，`relation` 可选 `SELF`、`MANAGER`（带 `level`）或 `DEPARTMENT_MANAGER`。
+- 固定人员用 `Make.BPM.Assignee.FixedUser`，`userIds` 填已确认的目标租户成员 ID 字符串数组。找不到负责人时转交用 `Make.BPM.Fallback.Transfer` 和 `userIds`。财务、总经理等称谓无法唯一对应成员时先确认，不用当前账号代替。
+- 申请人不一定是费用承担人。缺少对应表单、字段或人员映射时先说明缺口，不擅自替换。节点通过抄送用 `ccSources`。整单通过才抄送时，确认所有通过路径都经过同一个最后审批节点，再配置在该节点上。
+
 ## 添加条件分支
 
 例如项目名称为“重点项目”时由项目经理复核，其余项目仍由任务负责人验收。在提交节点后插入 `Make.BPM.ExclusiveGateway`，用网关的 `defaultTo` 指向原验收节点 `approval_check`。新增项目经理复核节点，两条路径都到达结束节点。
 
 在 `sequenceFlows` 中将提交连到网关。网关到项目经理的连线带 `condition`（例如 `title == "重点项目"`）和 `priority`（从 1 开始，按先后顺序排列）。不要再为默认分支添加从网关出发的连线。校验通过后核对两条路径和节点字段权限。
+
+金额分级时优先判断大额。例如超过 5 万元要多一级审批，超过 5 千元只需部门审批，默认走财务。以下是两条条件连线，节点和金额字段要换成实际标识。
+
+```json
+[
+  {"from":"gateway_level","to":"department_high","condition":"total_amount > 50000","priority":1},
+  {"from":"gateway_level","to":"department","condition":"total_amount > 5000","priority":2}
+]
+```
+
+按优先级命中第一条即停止。上例 5,000 元走默认分支，50,000 元走部门审批，50,000.01 元走大额分支。“满 5,000 元”要改为 `total_amount >= 5000`。组合条件如 `total_amount >= 10000 && purchase_type == "office"`，单选值从目标表单选项的 `value` 获取。校验成功后仍要核对业务边界。
 
 ## 预览本次修改，保存后复核完整草稿
 

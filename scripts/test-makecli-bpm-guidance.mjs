@@ -56,3 +56,18 @@ test('排他网关的默认分支只配置在网关上', () => {
   assert.match(text, /sequenceFlows.*condition.*priority/);
   assert.match(text, /不要.*默认.*连线/);
 });
+
+test('分级审批先匹配大额，区分严格大于和达到阈值，禁止猜测人员', () => {
+  const text = read(guide);
+  const example = text.match(/金额分级[^\n]*\n\n```json\n([\s\S]+?)\n```/);
+  assert.ok(example, '缺少金额分级示例');
+  const branches = JSON.parse(example[1]);
+  assert.deepEqual(branches.map(edge => [edge.priority, edge.condition]), [
+    [1, 'total_amount > 50000'],
+    [2, 'total_amount > 5000'],
+  ]);
+  assert.match(text, /total_amount >= 5000/);
+  assert.match(text, /申请人.*费用承担人/);
+  assert.match(text, /FixedUser.*userIds/);
+  assert.match(text, /InitiatorManager.*level/);
+});
