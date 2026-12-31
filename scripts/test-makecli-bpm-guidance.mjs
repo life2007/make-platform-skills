@@ -49,3 +49,10 @@ test('结项样例允许发起人填写项目和人员，审批人只能查看�
   assert.deepEqual(start.fieldPermission, { viewPermission: scope, editPermission: scope });
   assert.deepEqual(approval.fieldPermission, { viewPermission: scope, editPermission: { scope: 'none' } });
 });
+
+test('排他网关的默认分支只配置在网关上', () => {
+  const text = read(guide);
+  assert.match(text, /Make\.BPM\.ExclusiveGateway.*defaultTo/);
+  assert.match(text, /sequenceFlows.*condition.*priority/);
+  assert.match(text, /不要.*默认.*连线/);
+});

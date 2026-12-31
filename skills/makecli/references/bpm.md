@@ -71,6 +71,12 @@ makecli bpm get close_project "${target[@]}" --from draft --out approval.json
 }
 ```
 
+## 添加条件分支
+
+例如项目名称为“重点项目”时由项目经理复核，其余项目仍由任务负责人验收。在提交节点后插入 `Make.BPM.ExclusiveGateway`，用网关的 `defaultTo` 指向原验收节点 `approval_check`。新增项目经理复核节点，两条路径都到达结束节点。
+
+在 `sequenceFlows` 中将提交连到网关。网关到项目经理的连线带 `condition`（例如 `title == "重点项目"`）和 `priority`（从 1 开始，按先后顺序排列）。不要再为默认分支添加从网关出发的连线。校验通过后核对两条路径和节点字段权限。
+
 ## 预览本次修改，保存后复核完整草稿
 
 1. 先运行 `makecli bpm validate "${target[@]}" -f approval.json --diff`。检查退出码、`valid` 和诊断，说明节点、字段与修正建议。只要预览时到此结束。审批方式只用 `any`（或签）、`all`（会签）、`sequential`（顺序）。仅生成 Console 可展示、编辑、回存的结构。遇到部分分支直接结束、其他分支跨范围汇合等无法等价表示的结构，说明差异并停止写入。
