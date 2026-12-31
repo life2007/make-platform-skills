@@ -24,7 +24,9 @@ makecli bpm get close_project "${target[@]}"
 makecli bpm get close_project "${target[@]}" --from draft --out approval.json
 ```
 
-**新建**　按实际查询结果替换两个 appKey、表单和字段标识，存为 `approval.json`。流程 key 由服务端生成。下例按任务负责人顺序审批，无人时提示配置异常，节点通过后抄送项目经理。
+**新建**　按实际查询结果替换环境、两个 appKey、表单和字段标识，存为 `approval.json`。流程 key 由服务端生成。下例按任务负责人顺序审批，无人时提示配置异常，节点通过后抄送项目经理。
+
+**字段权限**　新建送审依赖提交节点的可编辑字段。漏配时即使校验通过，发起页也可能没有可填字段。按业务授权逐个确认必填项、流程取人字段及各节点可见范围，保留已有配置。下例允许发起人填写项目名称、任务负责人和项目经理，审批人只读这三项。发布后用发起配置和真实任务详情核对。
 
 ```json
 {
@@ -40,10 +42,20 @@ makecli bpm get close_project "${target[@]}" --from draft --out approval.json
     "meta": {"version": "1.0.0"},
     "properties": {
       "flowNodes": [
-        {"key": "start_submit", "type": "Make.BPM.Start", "name": "提交"},
+        {
+          "key": "start_submit", "type": "Make.BPM.Start", "name": "提交",
+          "fieldPermission": {
+            "viewPermission": {"scope": "field", "fields": ["title", "task_owner", "project_manager"]},
+            "editPermission": {"scope": "field", "fields": ["title", "task_owner", "project_manager"]}
+          }
+        },
         {
           "key": "approval_check", "type": "Make.BPM.Approval", "name": "任务验收",
           "approvalMode": "sequential", "actions": ["approve", "reject"],
+          "fieldPermission": {
+            "viewPermission": {"scope": "field", "fields": ["title", "task_owner", "project_manager"]},
+            "editPermission": {"scope": "none"}
+          },
           "assignees": [{"type": "Make.BPM.Assignee.FormField", "field": "task_owner", "relation": "SELF"}],
           "fallback": {"type": "Make.BPM.Fallback.Error"},
           "ccSources": [{"type": "Make.BPM.Assignee.FormField", "field": "project_manager", "relation": "SELF"}]

@@ -41,3 +41,11 @@ test('新建样例用表单取人，顺序审批通过后抄送经理', () => {
   assert.equal(step.ccSources[0].field, 'project_manager');
   assert.equal(step.fallback.type, 'Make.BPM.Fallback.Error');
 });
+
+test('结项样例允许发起人填写项目和人员，审批人只能查看这三个字段', () => {
+  const file = JSON.parse(read(guide).match(/```json\n([\s\S]+?)\n```/)[1]);
+  const [start, approval] = file.definition.properties.flowNodes;
+  const scope = { scope: 'field', fields: ['title', 'task_owner', 'project_manager'] };
+  assert.deepEqual(start.fieldPermission, { viewPermission: scope, editPermission: scope });
+  assert.deepEqual(approval.fieldPermission, { viewPermission: scope, editPermission: { scope: 'none' } });
+});
